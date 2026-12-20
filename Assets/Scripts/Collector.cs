@@ -1,45 +1,37 @@
 ﻿using UnityEngine;
+using TMPro;
 
 public class Collector : MonoBehaviour
 {
-    [SerializeField] private int _crystalsToOpen = 3;
+    [SerializeField] private int _crystalsToOpen = 4;
     [SerializeField] private Door _door;
+    [SerializeField] private TMP_Text _crystalsText;
 
     private int _crystals = 0;
 
+    public int Crystals => _crystals;
+    public int CrystalsToOpen => _crystalsToOpen;
+    public bool AllCollected => _crystals >= _crystalsToOpen;
+
     void Start()
     {
-        if (_door == null)
-        {
-            _door = FindObjectOfType<Door>();
-        }
+        UpdateText();
     }
 
     public void AddCrystal()
     {
         _crystals++;
-        Debug.Log($"Кристаллов собрано: {_crystals} из {_crystalsToOpen}");
+        UpdateText();
 
         if (_crystals >= _crystalsToOpen)
         {
-            if (_door != null)
-            {
-                _door.Open();
-            }
-            else
-            {
-                Debug.LogError("Дверь не найдена на сцене!");
-            }
+            if (_door != null) _door.Open();
+            _crystalsText.text = "<color=green>Дверь открыта</color>";
         }
     }
 
-    void OnGUI()
+    private void UpdateText()
     {
-        GUIStyle style = new GUIStyle();
-        style.fontSize = 36;
-        style.normal.textColor = Color.white;
-        style.fontStyle = FontStyle.Bold;
-
-        GUI.Label(new Rect(20, 20, 400, 100), $"Кристаллы: {_crystals} / {_crystalsToOpen}", style);
+        _crystalsText.text = $"Кристаллы: {_crystals} / {_crystalsToOpen}";
     }
 }

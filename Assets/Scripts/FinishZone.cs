@@ -1,38 +1,36 @@
 ﻿using UnityEngine;
+using TMPro;
 
 public class FinishZone : MonoBehaviour
 {
-    private bool _isFinished = false;
-    private float _finishTime = 0f;
+    [SerializeField] private GameObject finishPanel;
+    [SerializeField] private TMP_Text finishTimeText;
+    [SerializeField] private MonoBehaviour playerController;
 
-    void OnTriggerEnter(Collider other)
+    private bool finished = false;
+
+    private void OnTriggerEnter(Collider other)
     {
-        
-        if (other.GetComponent<Collector>() != null && !_isFinished)
-        {
-            _isFinished = true;
-            _finishTime = Time.timeSinceLevelLoad; 
+        if (finished) return;
+        if (!other.CompareTag("Player")) return;
 
+        finished = true;
 
-            Debug.Log($"Финиш! Время прохождения: {_finishTime:F2} секунд.");
+        Time.timeScale = 0f;
 
-            other.GetComponent<PlayerMove>().enabled = false;
-        }
-    }
+        if (playerController != null)
+            playerController.enabled = false;
 
-    void OnGUI()
-    {
-        if (_isFinished)
-        {
-            GUIStyle style = new GUIStyle();
-            style.fontSize = 50;
-            style.normal.textColor = Color.green; 
-            style.fontStyle = FontStyle.Bold;
-            style.alignment = TextAnchor.MiddleCenter; 
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
 
+        if (finishPanel != null)
+            finishPanel.SetActive(true);
 
-            GUI.Label(new Rect(Screen.width / 2 - 300, Screen.height / 2 - 50, 600, 100),
-                      $"ФИНИШ!\nВремя: {_finishTime:F2} сек.", style);
-        }
+        float t = Time.timeSinceLevelLoad;
+        if (finishTimeText != null)
+            finishTimeText.text = $"Время: {t:F2} с";
+
+        Debug.Log($"Finish: {t:F2}");
     }
 }
